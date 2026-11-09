@@ -10,6 +10,7 @@ interface Todo {
  title: string;
  completed: boolean;
  createdAt: Date;
+ updatedAt: Date;
 }
 
 // ルーティング操作用オブジェクト
@@ -24,7 +25,7 @@ function handleServerError(res: Response, err: unknown, message: string = 'サ�
 // ToDoの全データを返すルート
 router.get('/', async (req: Request, res: Response) => {
  try {
-   const sql = 'SELECT id, title, completed, created_at AS createdAt FROM todos WHERE user_id = ? ORDER BY createdAt DESC';
+   const sql = 'SELECT id, title, completed, created_at AS createdAt, updated_at AS updatedAt FROM todos WHERE user_id = ? ORDER BY createdAt DESC';
    const params = [(req as any).user.id]; // ログインしているユーザーのIDを取得
 
    const rows = await query<Todo>(sql, params);
@@ -50,8 +51,8 @@ router.post('/', async (req: Request, res: Response) => {
  }
 
  try {
-   const sql = 'INSERT INTO todos (title, completed, created_at, user_id)VALUES (?, ?, ?, ?)';
-   const params = [title, false, new Date(), (req as any).user.id]; // ログインしているユーザーのIDを取得
+   const sql = 'INSERT INTO todos (title, completed, created_at, user_id, updated_at)VALUES (?, ?, ?, ?, ?)';
+   const params = [title, false, new Date(), (req as any).user.id, new Date()]; // ログインしているユーザーのIDを取得
 
    await execute(sql, params);
 
@@ -76,8 +77,8 @@ router.put('/:id', async (req: Request, res: Response) => {
  }
 
  try {
-   const sql = 'UPDATE todos SET title = ?, completed = ? WHERE id = ? AND user_id = ?';
-   const params = [title, completed, req.params.id, (req as any).user.id];
+   const sql = 'UPDATE todos SET title = ?, completed = ?, updated_at = ? WHERE id = ? AND user_id = ? ';
+   const params = [title, completed, new Date(), req.params.id, (req as any).user.id];
    const result = await execute(sql, params);
 
    if (result.affectedRows === 0) {

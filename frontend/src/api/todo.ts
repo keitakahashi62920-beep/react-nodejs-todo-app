@@ -4,6 +4,7 @@ interface Todo {
  title: string;
  completed: boolean;
  createdAt: Date;
+ updatedAt: Date;
 }
 
 const apiUrl = import.meta.env.VITE_API_URL;
@@ -28,7 +29,7 @@ export async function addTodo(title: string) {
  const res = await fetch(`${apiUrl}/todos`, {
    method: 'POST',
    headers: { 'Content-Type': 'application/json' },
-   body: JSON.stringify({ title }),
+   body: JSON.stringify({ title, updatedAt: new Date() }),
    credentials: 'include',
  });
 
@@ -36,11 +37,11 @@ export async function addTodo(title: string) {
 };
 
 // APIにリクエストを送信し、ToDoを更新する関数
-export async function updateTodo(id: number, title: string, completed: boolean) {
+export async function updateTodo(id: number, title: string, completed: boolean, updatedAt: Date) {
  const res = await fetch(`${apiUrl}/todos/${id}`, {
    method: 'PUT',
    headers: { 'Content-Type': 'application/json' },
-   body: JSON.stringify({ title, completed }),
+   body: JSON.stringify({ title, completed, updatedAt }),
    credentials: 'include',
  });
 

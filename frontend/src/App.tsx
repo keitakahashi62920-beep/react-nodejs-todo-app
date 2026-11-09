@@ -13,6 +13,7 @@ interface Todo {
   title: string;
   completed: boolean;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 function App() {
@@ -98,14 +99,8 @@ function App() {
                 <TodoForm
                   onSubmit={async (title) => {
                     try{
-                    await updateTodo(todo.id, title, todo.completed);
-                    setTodos((currentTodos) =>
-                      currentTodos.map((currentTodo) =>
-                        currentTodo.id === todo.id
-                          ? { ...currentTodo, title }
-                          : currentTodo,
-                      ),
-                    );
+                    await updateTodo(todo.id, title, todo.completed, todo.updatedAt);
+                    await syncTodos();
                     setEditingId(null);
                   }
                   catch (err) {
@@ -126,12 +121,15 @@ function App() {
               <div key="display">
                 <strong className="todo-title">{todo.title}</strong>
                 <span className="todo-created-at">（作成日時: {new Date(todo.createdAt).toLocaleString('ja-JP')}）</span>
+                <span className="todo-updated-at">（更新日時: {new Date(todo.updatedAt).toLocaleString('ja-JP')}）</span>
+              </div>
+              <div key="edit" style={{ display: 'none' }}>
               </div>
               <div className="todo-btns">
                 <button
                 onClick={async () => {
                   try{
-                    await updateTodo(todo.id, todo.title, !todo.completed);
+                    await updateTodo(todo.id, todo.title, !todo.completed, todo.updatedAt);
                     await syncTodos();
                   }catch(err){
                     if(!handleExpired(err))  return;
