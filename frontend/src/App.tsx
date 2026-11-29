@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import TodoForm from './components/TodoForm.tsx'
-import { fetchTodos, addTodo, updateTodo, deleteTodo } from './api/todo.ts'
+import { fetchTodos, addTodo, updateTodo, deleteTodo, SESSION_EXPIRED_MESSAGE } from './api/todo.ts'
 import LoginForm from './components/LoginForm.tsx'
 import RegisterForm from './components/RegisterForm.tsx'
 import Header from './components/Header.tsx'
@@ -28,18 +28,20 @@ function App() {
     setTodos(todos);
   }
 
-    // 認証トークンの有効限切れエラーを処理する関数
+  // 認証トークンの有効期限切れ時にログイン状態をリセットする
   function handleExpired(err: unknown) {
-    if ((err as Error).message === 'EXPIRED') {
+    if (err instanceof Error && err.message === SESSION_EXPIRED_MESSAGE) {
       setIsLoggedIn(false);
       setTodos([]);
       setEditingId(null);
-      alert('セッションの有効期限が切れました。再度ログインしてください。');
       return true;
     }
     return false;
   }
 
+  function showError(err: unknown) {
+    alert(err instanceof Error ? err.message : '処理に失敗しました。');
+  }
 
   useEffect(() => {
     async function initApp() {
@@ -50,8 +52,9 @@ function App() {
           await syncTodos()
         }
       } catch (err) {
+        handleExpired(err);
         console.error(err);
-        alert('ToDo一覧の取得に失敗しました。');
+        showError(err);
       }
     }
 
@@ -84,8 +87,8 @@ function App() {
           await addTodo(title);
           await syncTodos();
         }catch (err) {
-          if(!handleExpired(err))  return;
-          alert((err as Error).message);
+          handleExpired(err);
+          throw err;
       }}}
       />
       </section>
@@ -104,8 +107,8 @@ function App() {
                     setEditingId(null);
                   }
                   catch (err) {
-                    if(!handleExpired(err))  return;
-                    alert((err as Error).message);
+                    handleExpired(err);
+                    throw err;
                   }
                 }}
                   initialTitle={todo.title}
@@ -132,8 +135,8 @@ function App() {
                     await updateTodo(todo.id, todo.title, !todo.completed, todo.updatedAt);
                     await syncTodos();
                   }catch(err){
-                    if(!handleExpired(err))  return;
-                    alert((err as Error).message);
+                    handleExpired(err);
+                    showError(err);
                   }
                 }}
                 style={{ marginLeft: '0.5em' }}
@@ -155,7 +158,8 @@ function App() {
                         await deleteTodo(todo.id);
                         await syncTodos();
                       }catch(err){
-                        alert((err as Error).message);
+                        handleExpired(err);
+                        showError(err);
                       }
                     }}
                     >
@@ -200,8 +204,8 @@ function App() {
                       alert('ログインしました。');
                       await syncTodos();
                     } catch (err) {
-                      if(!handleExpired(err))  return;
-                      alert((err as Error).message);
+                      handleExpired(err);
+                      showError(err);
                     }
                   }}
                 />

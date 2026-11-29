@@ -8,10 +8,11 @@ interface Todo {
 }
 
 const apiUrl = import.meta.env.VITE_API_URL;
+export const SESSION_EXPIRED_MESSAGE = 'セッションが切れました。再度ログインしてください。';
 
 function handleError(res: Response, message: string) {
-    if(res.status === 440)throw new Error('セッションが切れました。再度ログインしてください。');
-    if(!res.ok) throw new Error(message);
+    if (res.status === 440) throw new Error(SESSION_EXPIRED_MESSAGE);
+    if (!res.ok) throw new Error(message);
 }
 
 // APIにリクエストを送信し、ToDo一覧を取得する関数
